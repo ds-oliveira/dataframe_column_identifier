@@ -1,76 +1,73 @@
 # dataframe_column_identifier
 
-A lightweight Python library that identifies Pandas DataFrame column names by matching against a matrix of values, designed to recover column names lost after scikit-learn transformations.
+A lightweight Python library that identifies Pandas DataFrame column names by matching them against a matrix of values — designed to recover column names lost after scikit-learn transformations such as `SelectKBest`.
 
 ## Tech Stack
 
 - **Language:** Python 3.6+
-- **Framework:** None (pure Python library)
-- **Package manager:** pip (`setup.py`)
+- **Framework:** None (pure Python installable library)
+- **Package manager:** pip / `setup.py`
 - **Core dependencies:** `pandas`, `numpy`
-- **Optional / dev dependencies:** `scikit-learn` (used in documented examples, not a declared install requirement)
-- **Testing:** No test suite present in the repository
-- **Linting/Formatting:** Not configured
+- **Optional (examples only):** `scikit-learn` (not declared in `install_requires`)
+- **Testing:** None configured
+- **Linting/Formatting:** None configured
 
 ## Project Structure
 
-- `dataframe_column_identifier/` — The installable package; all source code lives in `__init__.py`
-- `dataframe_column_identifier/__init__.py` — Entire library implementation: the `DataFrameColumnIdentifier` class with its three public methods
-- `dataframe_column_identifier/README.md` — Copy of the root README, bundled into the package via `package_data`
-- `dataframe_column_identifier/LICENSE.md` — MIT licence, also bundled into the package
-- `setup.py` — Package build/install configuration (version, classifiers, dependencies)
+- `dataframe_column_identifier/` — The installable package directory; all source logic lives here
+- `dataframe_column_identifier/__init__.py` — Entire library implementation: the `DataFrameColumnIdentifier` class and its three public methods
+- `dataframe_column_identifier/README.md` — Copy of the root README, bundled into the PyPI distribution via `package_data`
+- `dataframe_column_identifier/LICENSE.md` — MIT licence, also bundled into the distribution
+- `setup.py` — Package metadata, version, classifiers, and dependency declarations
 - `README.md` — Full usage documentation with worked examples
 
 ## Common Commands
 
 ```bash
-# Install dependencies (editable / dev install)
+# Install in editable/development mode
 pip install -e .
 
 # Install from PyPI
 pip install dataframe-column-identifier==0.0.5
 
-# Build distribution packages
+# Build distribution archives
 python setup.py sdist bdist_wheel
 
 # Upload to PyPI (requires twine)
 twine upload dist/*
 ```
 
-> ⚠️ There is no test runner configured. Manual testing is done via interactive Python sessions as shown in `README.md`.
+> ⚠️ No test runner is configured. Manual testing is done via interactive Python sessions as shown in `README.md`.
 
 ## Key Conventions
 
-- **Single-class library** — the entire public API is the `DataFrameColumnIdentifier` class exported directly from `dataframe_column_identifier/__init__.py`. Do not split this into submodules without updating `setup.py` accordingly.
-- **scikit-learn-style API** — the class follows the familiar `fit` / `transform` pattern: call one of the `select_columns_*` methods first (populates `selected_columns_`), then call `transform(X)` to apply the selection.
-- **State stored in `selected_columns_`** — this list attribute is the only mutable state. It is reset at the start of each `select_columns_*` call.
-- **Verbose flag convention** — `verbose=0` (silent) is the default; `verbose=1` prints progress. Keep this integer flag pattern for any new methods.
-- **String comparison for value matching** — `select_columns_by_values` converts both sides to `str` before comparing; preserve this to handle mixed numeric/string DataFrames safely.
-- **snake_case** everywhere — file names, variable names, method names, and the package name all use `snake_case`.
-- **Docstrings** follow a NumPy-style layout (Parameters / Attributes sections in plain text). Keep new docstrings consistent.
-- **Version** is hardcoded in `setup.py` — bump it manually before releasing to PyPI.
+- **Single-class API** — the entire public API is the `DataFrameColumnIdentifier` class, exported directly from `dataframe_column_identifier/__init__.py`. Do not add module-level functions; keep the class-based interface.
+- **sklearn-style interface** — methods follow `select_*` (fit-like) then `transform`. Maintain this pattern for any new selection methods.
+- **`verbose` integer flag** — `0` = silent, `1` = print progress. Use this pattern for all new methods.
+- **String coercion for comparisons** — `select_columns_by_values` casts both sides to `str` before comparing; preserve this to safely handle mixed numeric/string DataFrames.
+- **`snake_case` everywhere** — file names, variable names, method names, and the package name all use `snake_case`.
+- **NumPy-style docstrings** — Parameters and Attributes sections in plain text. Keep new docstrings consistent with the existing style.
+- **Version is hardcoded in `setup.py`** — bump it manually before every PyPI release.
 
 ## Environment Setup
 
-No environment variables are required. Install the package and its dependencies:
+No environment variables required. To get a working dev environment:
 
 ```bash
 pip install pandas numpy
-pip install -e .   # installs the local package in editable mode
-```
+pip install -e .          # editable install of the local package
 
-To run the KBest example from `README.md` you will also need scikit-learn:
-
-```bash
+# To run the KBest examples from README.md:
 pip install scikit-learn
 ```
 
 ## Notes for AI Agents
 
-- **No tests exist** — there is no `tests/` directory, no `pytest`, and no CI pipeline. If you add functionality, consider creating a `tests/` directory with `pytest` as the runner.
-- **Entire logic is in one file** — `dataframe_column_identifier/__init__.py` is the only file to edit for logic changes. Keep it that way unless the package grows substantially.
-- **`dist/`, `build/`, `*.egg-info/`** are generated by `setup.py` and listed in `.gitignore`. Never commit or edit these directories.
-- **`__pycache__/`** is also gitignored — do not commit bytecode.
-- **`README.md` and `LICENSE.md` are duplicated** — copies exist both at the repo root and inside the `dataframe_column_identifier/` package directory (so they are bundled with the PyPI distribution via `package_data`). If you update documentation, update **both** copies.
-- **Python 3.6+ only** — the package declares `python_requires='>=3.6'`; do not use syntax or stdlib features introduced after Python 3.6 without bumping this constraint.
-- **No type annotations** are present in the current codebase. If you add them, use `from __future__ import annotations` for 3.6/3.7 compatibility.
+- **No tests exist** — there is no `tests/` directory, no `pytest`, and no CI pipeline. If you add functionality, create a `tests/` directory and use `pytest`.
+- **All logic is in one file** — `dataframe_column_identifier/__init__.py` is the only file to edit for behaviour changes. Keep it that way unless the package grows substantially.
+- **`dist/`, `build/`, `*.egg-info/`** are generated by `setup.py` and listed in `.gitignore`. Never commit or manually edit these directories.
+- **`__pycache__/`** is also gitignored — do not commit bytecode files.
+- **README.md and LICENSE.md are intentionally duplicated** — copies exist at the repo root *and* inside the `dataframe_column_identifier/` directory so they are bundled with the PyPI wheel via `package_data`. If you update documentation, update **both** copies.
+- **Python 3.6+ only** — `python_requires='>=3.6'` in `setup.py`. Do not use syntax or stdlib features introduced after Python 3.6 without bumping this constraint.
+- **No type annotations** present in the codebase. If you add them, use `from __future__ import annotations` for 3.6/3.7 compatibility.
+- **`scikit-learn` is NOT in `install_requires`** — do not add it unless the library gains a hard dependency on it; it is only needed to reproduce the documented examples.
